@@ -1,3 +1,5 @@
+import { absoluteUrl } from "@/app/lib/siteUrl";
+
 export type FaqItem = {
   id: string;
   question: string;
@@ -34,7 +36,7 @@ export const faqCategories: FaqCategory[] = [
         id: "time",
         question: "¿Tiempo de producción?",
         answer:
-          "Fondos personalizados: **12 días hábiles** desde el **cierre de pedidos (viernes)**.",
+          "Fondos personalizados: **12 días hábiles** desde el **cierre de pedidos (viernes)**, listos para retirar en el showroom o despachar. El tiempo de envío depende de la empresa de transporte.",
       },
       {
         id: "where",
@@ -95,7 +97,22 @@ export const faqCategories: FaqCategory[] = [
         question: "¿Qué métodos de pago aceptan?",
         answer:
           "Aceptamos **tarjetas de crédito y débito (1 pago)**, **transferencias bancarias** y **efectivo en nuestro showroom**.",
-      },      
+      },
+      {
+        id: "cancelacion",
+        question: "¿Puedo cancelar mi pedido?",
+        answer:
+          "Sí. Si todavía no empezamos el diseño, te devolvemos la **seña completa**. Si el diseño o la producción ya comenzaron, se retiene total o parcialmente la seña para cubrir el trabajo realizado. Consultá el detalle 👉 {1}",
+        // URL absoluta: JSON-LD y /llms.txt sustituyen `{1}` por el link como texto plano.
+        link: absoluteUrl("/terminos-y-condiciones#cancelaciones"),
+      },
+      {
+        id: "devolucion-stock",
+        question: "¿Puedo devolver un producto en stock?",
+        answer:
+          "Sí, tenés **10 días corridos** desde que lo recibís para arrepentirte, sin uso y en su embalaje. Los fondos personalizados no tienen devolución por arrepentimiento. Consultá el detalle 👉 {1}",
+        link: absoluteUrl("/terminos-y-condiciones#arrepentimiento"),
+      },
     ],
   },
   {
