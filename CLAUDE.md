@@ -82,9 +82,12 @@ sizes go through "cambiar"). The modal and the page share
 Sellers create orders from `apps-script/` (Apps Script bound to the orders spreadsheet; the same
 `PanelPedido.html` runs as a dialog from the "Innova" menu and as a domain-restricted web app via
 `doGet` for phones). An order is one row in `Pedidos` + one row per product in `Items`, status
-`Esperando datos`, a random 32-hex `Clave` (older 16-hex keys still resolve), and a `Vendedora`. If
-the seller enters a phone that already bought (`normalizarTelefono`, must match `normalizePhone`),
-the script stamps that client's `ID cliente` on the order. The customer opens `/pedido/<clave>`,
+`Esperando datos`, a random 32-hex `Clave` (older 16-hex keys still resolve), and a `Vendedora`. The
+panel loads every client once (`listarClientes`, via `datosIniciales`) and searches by name or phone
+in the browser; picking one sends its `idCliente`, which `crearPedido` stamps as the order's
+`ID cliente`. Without a pick, a phone that already bought (`normalizarTelefono`, must match
+`normalizePhone`) is matched the same way. Server functions called by the panel must not return
+`Date` objects (`google.script.run` turns the whole response into `null`). The customer opens `/pedido/<clave>`,
 fills personal data and picks a logistics option (`LOGISTICS`; only `ADDRESS_LOGISTICS` ask for an
 address). The server action writes only the customer columns, flips status to `Esperando pago`,
 upserts `Clientes` and `Envíos` **by the order's `ID cliente`** (a UUID created on first save, never

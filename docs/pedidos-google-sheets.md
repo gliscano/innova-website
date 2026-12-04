@@ -7,8 +7,11 @@ Cómo funciona el circuito de venta y cómo dejarlo andando. Se configura **una 
 1. **La vendedora carga el pedido** desde la computadora (menú **Innova → Nuevo pedido** de la
    planilla) o desde el celular (App web, ver paso 1b). La pantalla pide:
    - vendedora (Daniela o Daimary: su botón de WhatsApp es el que ve el cliente);
-   - teléfono del cliente (opcional; si ya compró, avisa "Cliente: …", el pedido queda atado a ese
-     cliente y el link llega con sus datos);
+   - cliente: si ya compró, se busca en el campo **Cliente** por nombre (sin importar tildes ni
+     mayúsculas: "mar gon" encuentra a "María González") o por parte del teléfono. Al elegirlo se
+     completa el teléfono, el pedido queda atado a ese cliente y el link llega con sus datos. Si es
+     nuevo, se carga sólo el **Teléfono** (opcional). La lista de clientes se carga al abrir el panel
+     y se vuelve a cargar con "Cargar otro pedido";
    - fecha y entrega estimada (precargada: hoy + 12 días hábiles, editable);
    - uno o más productos: producto y medida de la lista de precios (o medida especial con ancho y
      alto), modelo, precio, **precio de diseño**, cantidad y, si **incluye piso**, largo de pared,
@@ -135,7 +138,8 @@ Redeployá para que tomen efecto.
    con tu teléfono, y guardá.
 2. Abrí el link del mensaje y completá el formulario: la fila pasa a `Esperando pago` y aparecés en
    **Clientes** (y en **Envíos** si elegiste Correo Argentino o Viacargo).
-3. Cargá otro pedido con el mismo teléfono: el panel avisa "Cliente: …" y el link llega precargado.
+3. Cargá otro pedido buscándote por nombre en el campo **Cliente**: se completa el teléfono, el panel
+   avisa "Cliente: …" y el link llega precargado.
 4. Borrá las filas de prueba.
 
 ## Para desarrollo

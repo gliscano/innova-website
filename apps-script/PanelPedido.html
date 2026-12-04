@@ -35,6 +35,16 @@
     .opcion { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 9px; font: inherit; font-weight: bold; cursor: pointer; color: var(--ink); }
     .opcion.elegida { border: 2px solid var(--accent); color: var(--accent-dark); background: color-mix(in oklab, var(--accent) 8%, #fff); padding: 8px; }
     .cliente { margin-top: 6px; padding: 6px 8px; border-radius: 6px; background: #dcfce7; color: #166534; font-size: 12px; }
+    .cliente a { color: #166534; font-weight: bold; margin-left: 4px; }
+
+    /* Buscador de clientes: lista desplegable debajo del campo. */
+    .buscador { position: relative; }
+    .sugerencias { position: absolute; z-index: 10; left: 0; right: 0; top: calc(100% + 2px); margin: 0; padding: 4px; list-style: none; background: #fff; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 18px rgba(0, 0, 0, .12); max-height: 280px; overflow-y: auto; }
+    .sugerencias li { padding: 7px 8px; border-radius: 6px; cursor: pointer; line-height: 1.3; }
+    .sugerencias li.activa, .sugerencias li:hover { background: color-mix(in oklab, var(--accent) 10%, #fff); }
+    .sugerencias .tel { color: var(--soft); font-weight: normal; }
+    .sugerencias .meta { display: block; color: var(--soft); font-size: 11px; }
+    .sugerencias li.vacio { cursor: default; color: var(--soft); background: none; }
 
     .resumen { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-top: 16px; }
     .linea { display: flex; justify-content: space-between; align-items: baseline; }
@@ -119,10 +129,18 @@
         <span class="etiqueta" style="margin-top:0">Vendedora</span>
         <div class="vendedoras" id="vendedoras"></div>
 
-        <label for="telefono">Teléfono del cliente</label>
-        <input id="telefono" type="tel" inputmode="tel" placeholder="Ej. 11 1234 5678" onblur="buscarCliente()">
+        <label for="buscarCliente">Cliente</label>
+        <div class="buscador">
+          <input id="buscarCliente" type="search" autocomplete="off" placeholder="Nombre o teléfono"
+                 role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugerencias"
+                 oninput="filtrarClientes()" onkeydown="teclaBuscador(event)" onfocus="filtrarClientes()" onblur="cerrarSugerenciasLuego()">
+          <ul id="sugerencias" class="sugerencias oculto" role="listbox" aria-label="Clientes"></ul>
+        </div>
         <div id="clienteInfo" class="cliente oculto"></div>
-        <div class="hint">Opcional. Con el teléfono se abre el chat directo y, si ya compró, el link llega con sus datos.</div>
+
+        <label for="telefono">Teléfono</label>
+        <input id="telefono" type="tel" inputmode="tel" placeholder="Ej. 11 1234 5678" oninput="telefonoEditado()" onblur="buscarCliente()">
+        <div class="hint">Opcional. Si ya compró, buscalo arriba por nombre o teléfono y el link llega con sus datos. Si es nuevo, cargá sólo el teléfono.</div>
 
         <label for="fecha">Fecha</label>
         <input type="date" id="fecha">
@@ -257,18 +275,134 @@
       if (v && document.getElementById('error').textContent === 'Elegí la vendedora.') document.getElementById('error').textContent = '';
       document.querySelectorAll('.opcion').forEach(function (b) { b.classList.toggle('elegida', b.dataset.v === v); });
     }
+    /** Al salir del campo Teléfono: si ese número ya compró, se avisa (cliente cargado sin el buscador). */
     function buscarCliente() {
+      if (idClienteElegido) return;
       var tel = document.getElementById('telefono').value;
       var info = document.getElementById('clienteInfo');
       info.classList.add('oculto');
       if (tel.replace(/\D/g, '').length < 8) return;
       google.script.run
         .withSuccessHandler(function (c) {
-          if (!c) return;
-          info.textContent = '✓ Cliente: ' + (c.nombre || 'sin nombre') + ' · ' + c.pedidos + (c.pedidos === 1 ? ' compra' : ' compras') + '. El link llega con sus datos.';
-          info.classList.remove('oculto');
+          if (c && !idClienteElegido) mostrarCliente(c);
         })
         .buscarCliente(tel);
+    }
+
+    // ─── Buscador de clientes (nombre o teléfono) ─────────────────────────────
+    // La lista llega entera al abrir el panel y se filtra acá: responde al instante.
+    var clientes = [];
+    var idClienteElegido = '';
+    var nombreElegido = '';
+    var sugerencias = [];
+    var activa = -1;
+
+    function sinTildes(s) {
+      return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    }
+    /** "5491123456789" → "11 2345-6789". Otros códigos de área se muestran sin el 549. */
+    function telefonoLegible(t) {
+      var d = String(t || '');
+      if (d.indexOf('549') === 0) d = d.slice(3);
+      if (d.length === 10 && d.indexOf('11') === 0) return '11 ' + d.slice(2, 6) + '-' + d.slice(6);
+      return d;
+    }
+    function coincidencias(texto) {
+      var q = sinTildes(texto).trim();
+      if (q.length < 2) return [];
+      var palabras = q.split(/\s+/);
+      var digitos = texto.replace(/\D/g, '');
+      var esTelefono = digitos.length >= 3 && /^[\d\s()+.-]+$/.test(texto.trim());
+      return clientes.filter(function (c) {
+        if (esTelefono) return c.telefono.indexOf(digitos) !== -1;
+        var nombre = sinTildes(c.nombre);
+        return palabras.every(function (p) { return nombre.indexOf(p) !== -1; });
+      }).slice(0, 8);
+    }
+    function filtrarClientes() {
+      var texto = document.getElementById('buscarCliente').value;
+      // Escribir otra cosa (o borrar con la ✕) después de elegir deja de apuntar a ese cliente.
+      if (idClienteElegido && texto !== nombreElegido) {
+        idClienteElegido = '';
+        document.getElementById('telefono').value = '';
+        document.getElementById('clienteInfo').classList.add('oculto');
+      }
+      sugerencias = coincidencias(texto);
+      activa = sugerencias.length ? 0 : -1;
+      pintarSugerencias(texto.trim().length >= 2);
+    }
+    function pintarSugerencias(abierta) {
+      var lista = document.getElementById('sugerencias');
+      var campo = document.getElementById('buscarCliente');
+      if (!abierta) {
+        lista.classList.add('oculto');
+        campo.setAttribute('aria-expanded', 'false');
+        return;
+      }
+      lista.innerHTML = sugerencias.length
+        ? sugerencias.map(function (c, i) {
+            var compras = c.pedidos + (c.pedidos === 1 ? ' compra' : ' compras');
+            return '<li role="option" id="sug' + i + '" class="' + (i === activa ? 'activa' : '') + '" aria-selected="' + (i === activa) + '"' +
+              ' onmousedown="event.preventDefault(); elegirCliente(' + i + ')">' +
+              '<strong>' + escapar(c.nombre || 'Sin nombre') + '</strong>' +
+              (c.telefono ? ' <span class="tel">· ' + escapar(telefonoLegible(c.telefono)) + '</span>' : '') +
+              '<span class="meta">' + compras + (c.ultimaCompra ? ' · última ' + escapar(c.ultimaCompra.slice(0, 5)) : '') + '</span></li>';
+          }).join('')
+        : '<li class="vacio">Sin coincidencias. Si es cliente nuevo, cargá su teléfono abajo.</li>';
+      lista.classList.remove('oculto');
+      campo.setAttribute('aria-expanded', 'true');
+      if (activa >= 0) campo.setAttribute('aria-activedescendant', 'sug' + activa);
+      else campo.removeAttribute('aria-activedescendant');
+    }
+    function teclaBuscador(e) {
+      var abierta = !document.getElementById('sugerencias').classList.contains('oculto');
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        if (!sugerencias.length) return;
+        e.preventDefault();
+        activa = (activa + (e.key === 'ArrowDown' ? 1 : -1) + sugerencias.length) % sugerencias.length;
+        pintarSugerencias(true);
+        var item = document.getElementById('sug' + activa);
+        if (item) item.scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'Enter') {
+        if (abierta && activa >= 0) { e.preventDefault(); elegirCliente(activa); }
+      } else if (e.key === 'Escape') {
+        pintarSugerencias(false);
+      }
+    }
+    function cerrarSugerenciasLuego() {
+      setTimeout(function () { pintarSugerencias(false); }, 150);
+    }
+    function elegirCliente(i) {
+      var c = sugerencias[i];
+      if (!c) return;
+      idClienteElegido = c.id;
+      nombreElegido = c.nombre;
+      document.getElementById('buscarCliente').value = c.nombre;
+      document.getElementById('telefono').value = telefonoLegible(c.telefono);
+      pintarSugerencias(false);
+      mostrarCliente(c);
+    }
+    function mostrarCliente(c) {
+      var info = document.getElementById('clienteInfo');
+      info.innerHTML = '✓ Cliente: ' + escapar(c.nombre || 'sin nombre') + ' · ' + c.pedidos + (c.pedidos === 1 ? ' compra' : ' compras') +
+        '. El link llega con sus datos.' +
+        (idClienteElegido ? ' <a href="#" onclick="limpiarCliente(true, true); return false;">Cambiar</a>' : '');
+      info.classList.remove('oculto');
+    }
+    /** Si la vendedora cambia el teléfono de un cliente elegido, el pedido ya no es de esa persona. */
+    function telefonoEditado() {
+      if (idClienteElegido) limpiarCliente(false);
+    }
+    function limpiarCliente(borrarTelefono, enfocar) {
+      idClienteElegido = '';
+      document.getElementById('buscarCliente').value = '';
+      if (borrarTelefono) document.getElementById('telefono').value = '';
+      document.getElementById('clienteInfo').classList.add('oculto');
+      pintarSugerencias(false);
+      if (enfocar) document.getElementById('buscarCliente').focus();
+    }
+    function cargarClientes() {
+      google.script.run.withSuccessHandler(function (lista) { clientes = lista || []; }).listarClientes();
     }
 
     // ─── Productos ───────────────────────────────────────────────────────────
@@ -453,6 +587,7 @@
         .crearPedido({
           vendedora: vendedora,
           telefono: document.getElementById('telefono').value,
+          idCliente: idClienteElegido,
           fecha: document.getElementById('fecha').value,
           semanaEntrega: document.getElementById('semana').value,
           sena: num(document.getElementById('sena').value),
@@ -470,7 +605,9 @@
     function reiniciar() {
       document.getElementById('items').innerHTML = '';
       ['telefono', 'sena'].forEach(function (id) { document.getElementById(id).value = ''; });
-      document.getElementById('clienteInfo').classList.add('oculto');
+      limpiarCliente(true);
+      // Recarga la lista: suma a quienes completaron sus datos desde que se abrió el panel.
+      cargarClientes();
       document.getElementById('error').textContent = '';
       elegirVendedora('');
       precargarFechas();
@@ -517,6 +654,7 @@
     google.script.run
       .withSuccessHandler(function (d) {
         precios = d.precios || [];
+        clientes = d.clientes || [];
         diasHabiles = d.diasHabiles || diasHabiles;
         pintarVendedoras(d.vendedoras || []);
         precargarFechas();

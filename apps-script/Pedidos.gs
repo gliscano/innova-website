@@ -277,7 +277,12 @@ function agregarFila(hoja, c, valores, comoTexto) {
 
 /** Lo que el panel necesita al abrir. */
 function datosIniciales() {
-  return { precios: obtenerPrecios(), vendedoras: VENDEDORAS.map(function (v) { return v.nombre; }), diasHabiles: DIAS_HABILES_ENTREGA };
+  return {
+    precios: obtenerPrecios(),
+    vendedoras: VENDEDORAS.map(function (v) { return v.nombre; }),
+    diasHabiles: DIAS_HABILES_ENTREGA,
+    clientes: listarClientes(),
+  };
 }
 
 /** Lista de precios para el selector: [{ producto, medidas, precio }]. */
@@ -291,21 +296,64 @@ function obtenerPrecios() {
     .map(function (r) { return { producto: String(r[0]), medidas: String(r[1]), precio: Number(r[2]) || 0 }; });
 }
 
+/** Filas de la pestaña Clientes, o [] si todavía no existe. */
+function filasClientes() {
+  const hoja = libro().getSheetByName(HOJA_CLIENTES);
+  if (!hoja) return [];
+  return leerFilas(hoja, columnas(hoja, ['ID cliente', 'Teléfono', 'Nombre']));
+}
+
+/**
+ * "Última compra" la escribe el sitio como texto ("16/10/2026, 14:03:00") y a mano puede quedar como
+ * fecha: se pasa a milisegundos para ordenar. 0 si no se entiende.
+ */
+function fechaEnMs(valor) {
+  if (valor instanceof Date) return valor.getTime();
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(valor || '').trim());
+  return m ? new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1])).getTime() : 0;
+}
+
+/**
+ * Datos de un cliente para el panel. Todo texto o número: google.script.run devuelve null si la
+ * respuesta trae un Date.
+ */
+function resumenCliente(fila) {
+  const ms = fechaEnMs(fila['Última compra']);
+  return {
+    id: String(fila['ID cliente'] || ''),
+    nombre: String(fila['Nombre'] || '').trim(),
+    telefono: normalizarTelefono(fila['Teléfono']),
+    pedidos: Number(fila['Cant. pedidos']) || 0,
+    ultimaCompra: ms ? Utilities.formatDate(new Date(ms), Session.getScriptTimeZone(), 'dd/MM/yyyy') : '',
+    orden: ms,
+  };
+}
+
+/**
+ * Todos los clientes, el que compró más recientemente primero. El panel los carga una vez al abrir
+ * y busca por nombre o teléfono en el navegador, sin una llamada por cada tecla.
+ */
+function listarClientes() {
+  return filasClientes()
+    .map(resumenCliente)
+    .filter(function (c) { return c.id && (c.nombre || c.telefono); })
+    .sort(function (a, b) { return b.orden - a.orden; });
+}
+
 /** Cliente que ya compró, por teléfono. null si no está en Clientes. */
 function buscarCliente(telefono) {
   const clave = normalizarTelefono(telefono);
   if (!clave) return null;
-  const hoja = libro().getSheetByName(HOJA_CLIENTES);
-  if (!hoja) return null;
-  const c = columnas(hoja, ['Teléfono', 'Nombre']);
-  const cliente = leerFilas(hoja, c).filter(function (f) { return normalizarTelefono(f['Teléfono']) === clave; })[0];
-  if (!cliente) return null;
-  return {
-    id: String(cliente['ID cliente'] || ''),
-    nombre: String(cliente['Nombre'] || ''),
-    pedidos: Number(cliente['Cant. pedidos']) || 0,
-    ultimaCompra: String(cliente['Última compra'] || ''),
-  };
+  const fila = filasClientes().filter(function (f) { return normalizarTelefono(f['Teléfono']) === clave; })[0];
+  return fila ? resumenCliente(fila) : null;
+}
+
+/** Cliente elegido en el buscador del panel, por su ID. null si no está (por ejemplo, si lo borraron). */
+function buscarClientePorId(id) {
+  const clave = String(id || '').trim();
+  if (!clave) return null;
+  const fila = filasClientes().filter(function (f) { return String(f['ID cliente'] || '').trim() === clave; })[0];
+  return fila ? resumenCliente(fila) : null;
 }
 
 function numero(valor, minimo) {
@@ -316,7 +364,7 @@ function numero(valor, minimo) {
 /**
  * Guarda el pedido y devuelve el link y el mensaje para el cliente.
  * La forma de entrega (logística) no se carga acá: la elige el cliente en el formulario.
- * datos = { fecha: 'aaaa-mm-dd', semanaEntrega: 'aaaa-mm-dd', telefono, vendedora, sena,
+ * datos = { fecha: 'aaaa-mm-dd', semanaEntrega: 'aaaa-mm-dd', telefono, idCliente, vendedora, sena,
  *           items: [{ producto, modelo, ancho, alto, precio, precioDiseno, cantidad,
  *                     incluyePiso, largoPared, largoPiso, piso }] }
  */
@@ -355,7 +403,9 @@ function crearPedido(datos) {
   const telefono = normalizarTelefono(datos.telefono);
   const fecha = datos.fecha ? new Date(datos.fecha + 'T12:00:00') : new Date();
   const entrega = datos.semanaEntrega ? new Date(datos.semanaEntrega + 'T12:00:00') : '';
-  const cliente = telefono ? buscarCliente(telefono) : null;
+  // El cliente elegido en el buscador manda por su ID; si no se eligió (o ya no existe), se busca
+  // por teléfono como antes.
+  const cliente = buscarClientePorId(datos.idCliente) || (telefono ? buscarCliente(telefono) : null);
 
   const ss = libro();
   const pedidos = hojaObligatoria(ss, HOJA_PEDIDOS, COLUMNAS_PEDIDOS);
