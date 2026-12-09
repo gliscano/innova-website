@@ -60,17 +60,17 @@ export function HeroTopBar({ folders }: HeroTopBarProps) {
   return (
     <>
       <header
-        className="fixed lg:static inset-x-0 top-0 z-40 border-b border-[var(--line)] bg-[var(--bg)]"
+        className="xmas-topbar fixed lg:static inset-x-0 top-0 z-40 border-b border-[var(--line)] bg-[var(--bg)]"
       >
         <div className="h-14 lg:h-[72px] pl-4 pr-2 lg:px-12 max-w-[1440px] mx-auto flex items-center justify-between">
           <Link href="/" aria-label="Innova — inicio" className="flex items-center">
             <Image
-              src="/svg/innova-logo.svg"
-              alt="Innova"
-              width={130}
-              height={32}
+              src="/images/innova/logo-navidad-header.webp"
+              alt="Innova Backdrops"
+              width={639}
+              height={240}
               priority
-              className="h-[26px] lg:h-8 w-auto"
+              className="h-[46px] lg:h-[64px] w-auto"
             />
           </Link>
 

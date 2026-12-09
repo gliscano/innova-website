@@ -1,0 +1,194 @@
+/* =====================================================================
+   TEMA DE TEMPORADA — NAVIDAD
+   Solo estilos: redefine los tokens de globals.css y suma decoración.
+   Para volver al estilo original en enero: revertir el commit que lo
+   agregó (quita este archivo, su import en layout.tsx, el logo y el
+   favicon navideños).
+   No afecta a /navidad, que tiene su propio tema (--nv-*).
+   ===================================================================== */
+
+:root {
+  /* Paleta de temporada */
+  --xmas-red: #a3192b;        /* rojo terciopelo (gorro) */
+  --xmas-red-dark: #7a1020;
+  --xmas-gold: #c9a24a;       /* dorado del logo */
+  --xmas-gold-light: #e8d39a;
+  --xmas-green: #1f4d3a;      /* verde pino */
+  --xmas-green-soft: #2f6b50;
+  --xmas-night: #110d0a;      /* negro cálido del logo */
+  /* Filete dorado con brillo al centro (bordes de header y footer) */
+  --xmas-ribbon: linear-gradient(90deg,
+      rgb(201 162 74 / .15), var(--xmas-gold) 25%, var(--xmas-gold-light) 50%, var(--xmas-gold) 75%, rgb(201 162 74 / .15));
+
+  /* Tokens del sistema de diseño, en clave navideña */
+  --bg: #faf6ee;              /* marfil */
+  --surface: #fffdf8;
+  --surface-2: #f3ecdf;
+  --ink: #221a14;
+  --ink-soft: #5c5047;
+  --ink-faint: #8a7d70;
+  --line: #eadfcd;
+  --line-strong: #d9c7a6;
+  --accent: var(--xmas-red);
+  --accent-dark: var(--xmas-red-dark);
+  --shadow-lg: 0 18px 44px rgb(60 20 10 / .16);
+}
+
+::selection {
+  background: var(--xmas-red);
+  color: #fff;
+}
+
+/* ---------- Barra superior de la portada: noche + logo navideño ---------- */
+.xmas-topbar {
+  --bg: var(--xmas-night);
+  --surface: #1c1612;
+  --surface-2: rgb(255 255 255 / .08);
+  --ink: #f6efe2;
+  --line: rgb(201 162 74 / .28);
+  --line-strong: rgb(201 162 74 / .55);
+  --accent: var(--xmas-gold);
+  border-bottom: 0 !important;
+  overflow: visible;
+}
+@media (min-width: 1024px) {
+  .xmas-topbar { position: relative; }
+}
+.xmas-topbar::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 2px;
+  background: var(--xmas-ribbon);
+}
+.xmas-topbar nav a:hover {
+  color: var(--xmas-gold-light);
+}
+.xmas-topbar img[alt="Whatsapp icon"] {
+  filter: brightness(0) invert(1);
+}
+
+/* Franja "Colección Navidad" de la portada: verde pino */
+.bg-\[var\(--ink\)\] {
+  background: linear-gradient(110deg, var(--xmas-green) 0%, #163a2b 100%) !important;
+  box-shadow: inset 0 0 0 1px rgb(201 162 74 / .35);
+}
+
+/* Header del resto de las páginas: claro, con la cinta de temporada */
+.header-innova {
+  border-bottom: 0;
+}
+.header-innova::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 2px;
+  background: var(--xmas-ribbon);
+}
+
+/* ---------- Botones: rojo terciopelo con destello dorado ---------- */
+.btn-cta-style,
+.btn-accent,
+.btn-cta-color {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(180deg, #b52234 0%, var(--xmas-red) 55%, var(--xmas-red-dark) 100%);
+  box-shadow: inset 0 0 0 1px rgb(232 211 154 / .35), 0 4px 14px rgb(122 16 32 / .22);
+}
+.btn-cta-style:hover,
+.btn-accent:hover,
+.btn-cta-color:hover {
+  background: linear-gradient(180deg, var(--xmas-red) 0%, var(--xmas-red-dark) 100%);
+}
+.btn-cta-style::after,
+.btn-accent::after,
+.btn-cta-color::after {
+  content: "";
+  position: absolute;
+  inset: -20% auto -20% -60%;
+  width: 45%;
+  transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgb(255 236 180 / .55), transparent);
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0;
+}
+.btn-cta-style:hover::after,
+.btn-accent:hover::after,
+.btn-cta-color:hover::after,
+.btn-cta-style:focus-visible::after {
+  opacity: 1;
+  animation: xmas-sheen .9s ease forwards;
+}
+@keyframes xmas-sheen {
+  from { left: -60%; }
+  to   { left: 130%; }
+}
+
+/* ---------- Detalles en verde pino y dorado ---------- */
+.catalog-eyebrow {
+  color: var(--xmas-green);
+  font-weight: 600;
+}
+.catalog-eyebrow::before {
+  content: "✦ ";
+  color: var(--xmas-gold);
+}
+.catalog-divider::after {
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--xmas-gold), var(--xmas-green), var(--xmas-gold), transparent);
+  opacity: .6;
+}
+
+/* Colores fijos del sitio que siguen al acento de temporada */
+.text-\[\#C8543D\] { color: var(--xmas-red) !important; }
+.bg-\[\#C8543D\] { background-color: var(--xmas-red) !important; }
+.border-\[\#C8543D\] { border-color: var(--xmas-red) !important; }
+.fill-\[\#C8543D\] { fill: var(--xmas-red) !important; }
+.text-\[\#c19d83\] { color: var(--xmas-green) !important; }
+.bg-\[\#c19d83\] { background-color: var(--xmas-green) !important; }
+.border-\[\#c19d83\] { border-color: var(--xmas-gold) !important; }
+
+/* Pie: cinta de temporada arriba */
+footer {
+  position: relative;
+}
+footer::before {
+  content: "";
+  position: absolute;
+  inset: -1px 0 auto 0;
+  height: 2px;
+  background: var(--xmas-ribbon);
+}
+
+/* ---------- Nieve sutil (solo CSS) ---------- */
+body::after {
+  content: "";
+  position: fixed;
+  inset: -780px 0 0 0; /* 780 = múltiplo de las tres alturas de baldosa: bucle sin saltos */
+  z-index: 60;
+  pointer-events: none;
+  /* Cinco capas de copos. Las alturas de baldosa (260/195/390/156/130) dividen 780 → bucle continuo */
+  background-image:
+    radial-gradient(circle at 23% 41%, rgb(255 255 255 / .95) 0 1.6px, rgb(170 185 200 / .45) 2.3px, transparent 3px),
+    radial-gradient(circle at 71% 12%, rgb(255 255 255 / .9) 0 1.1px, rgb(170 185 200 / .4) 1.7px, transparent 2.3px),
+    radial-gradient(circle at 54% 77%, rgb(255 255 255 / .9) 0 2.1px, rgb(201 162 74 / .28) 2.9px, transparent 3.7px),
+    radial-gradient(circle at 8% 63%, rgb(255 255 255 / .85) 0 .9px, rgb(170 185 200 / .4) 1.4px, transparent 2px),
+    radial-gradient(circle at 88% 29%, rgb(255 255 255 / .9) 0 1.4px, rgb(170 185 200 / .42) 2px, transparent 2.7px);
+  background-size: 293px 260px, 181px 195px, 417px 390px, 233px 156px, 359px 130px;
+  background-position: 0 0, 67px 31px, 151px 97px, 211px 13px, 37px 71px;
+  opacity: .7;
+  animation: xmas-snow 30s linear infinite;
+}
+@keyframes xmas-snow {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(0, 780px, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::after { display: none; }
+  .btn-cta-style:hover::after,
+  .btn-accent:hover::after,
+  .btn-cta-color:hover::after { animation: none; opacity: 0; }
+}

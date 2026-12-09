@@ -1,5 +1,7 @@
 import './globals.css'
 import './fonts.css'
+// Tema de temporada (Navidad). Revertir este commit en enero para volver al estilo original.
+import './theme-navidad.css'
 import { Inter, Marcellus } from 'next/font/google'
 import Script from 'next/script'
 import type { Metadata } from 'next'

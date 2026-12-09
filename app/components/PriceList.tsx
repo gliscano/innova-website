@@ -13,7 +13,8 @@ import GuidedPicker from './prices/GuidedPicker'
 import StickyBar from './prices/StickyBar'
 import CatalogSection from './prices/CatalogSection'
 
-const ACCENT = '#b5532e'
+// Sigue al token de acento (en temporada lo redefine theme-navidad.css)
+const ACCENT = 'var(--accent)'
 
 export default function PriceList({ initialFolders }: { initialFolders?: CloudinaryFolder[] }) {
   const { setSelectedSize } = useSelectedSize()
