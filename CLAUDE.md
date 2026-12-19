@@ -89,7 +89,8 @@ in the browser; picking one sends its `idCliente`, which `crearPedido` stamps as
 `normalizePhone`) is matched the same way. Server functions called by the panel must not return
 `Date` objects (`google.script.run` turns the whole response into `null`). Every change under
 `apps-script/` bumps `VERSION` (`Pedidos.gs`) and `VERSION_PANEL` (`PanelPedido.html`) to the same
-`YYYY.MM.DD` value (`.2` for a second change that day): the panel shows it and warns on a mismatch,
+semver (MAJOR = sheet columns/tabs change, user must run `configurarPlanilla`; MINOR = new panel/menu
+feature; PATCH = fixes/copy): the panel shows it and warns on a mismatch,
 and it is how the user checks what is pasted in Apps Script — tell them the version to expect. The customer opens `/pedido/<clave>`,
 fills personal data and picks a logistics option (`LOGISTICS`; only `ADDRESS_LOGISTICS` ask for an
 address). The server action writes only the customer columns, flips status to `Esperando pago`,

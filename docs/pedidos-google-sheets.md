@@ -69,12 +69,15 @@ que hacer es **renombrar** las existentes.
 > planilla es más viejo que el del sitio: volvé a pegar los dos archivos y ejecutá
 > `configurarPlanilla`.
 >
-> **¿Qué versión tengo?** El panel la muestra arriba a la derecha ("Versión 2026.12.19") y también
+> **¿Qué versión tengo?** El panel la muestra arriba a la derecha ("Versión 1.0.0") y también
 > está en **Innova → Versión instalada**. Tiene que coincidir con la que figura en `VERSION` al
 > principio de `apps-script/Pedidos.gs` en GitHub. Si el panel dice **"⚠ Versiones distintas"**, se
 > pegó uno solo de los dos archivos: volvé a pegar ambos. Si en la computadora se ve la versión nueva
 > y en el celular una anterior, falta publicar: **Implementar → Administrar implementaciones →
 > editar → Nueva versión**.
+>
+> El número es `MAYOR.MENOR.PARCHE`. Si cambia el **primero** (por ejemplo de `1.4.2` a `2.0.0`),
+> cambió la planilla: además de pegar los archivos, ejecutá `configurarPlanilla`.
 
 > El link no tiene datos adentro, sólo una clave aleatoria: el sitio siempre lee el pedido de la
 > planilla. Si corregís un precio en la planilla, el cliente ve el precio corregido.

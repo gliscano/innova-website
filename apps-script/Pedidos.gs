@@ -20,10 +20,13 @@
  */
 
 /**
- * Versión de apps-script/. Se sube en cada cambio, igual en este archivo y en PanelPedido.html
- * (VERSION_PANEL): el panel la muestra y avisa si los dos archivos pegados no coinciden.
+ * Versión de apps-script/ (MAYOR.MENOR.PARCHE). Se sube en cada cambio, igual en este archivo y en
+ * PanelPedido.html (VERSION_PANEL): el panel la muestra y avisa si los dos archivos no coinciden.
+ *   - MAYOR: cambia la planilla (columnas o pestañas): hay que ejecutar configurarPlanilla.
+ *   - MENOR: algo nuevo en el panel o el menú.
+ *   - PARCHE: arreglos y textos.
  */
-const VERSION = '2026.12.19';
+const VERSION = '1.0.0';
 
 const SITE_URL = 'https://innova54.com';
 const HOJA_PEDIDOS = 'Pedidos';
