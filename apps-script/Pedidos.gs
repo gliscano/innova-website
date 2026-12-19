@@ -19,6 +19,12 @@
  * Instalación: ver docs/pedidos-google-sheets.md.
  */
 
+/**
+ * Versión de apps-script/. Se sube en cada cambio, igual en este archivo y en PanelPedido.html
+ * (VERSION_PANEL): el panel la muestra y avisa si los dos archivos pegados no coinciden.
+ */
+const VERSION = '2026.12.19';
+
 const SITE_URL = 'https://innova54.com';
 const HOJA_PEDIDOS = 'Pedidos';
 const HOJA_ITEMS = 'Items';
@@ -148,8 +154,17 @@ function onOpen() {
     .addItem('Recontactar pedido seleccionado', 'recontactar')
     .addItem('Abrir en el celular', 'abrirEnCelular')
     .addSeparator()
+    .addItem('Versión instalada', 'versionInstalada')
     .addItem('Configurar planilla', 'configurarPlanilla')
     .addToUi();
+}
+
+function versionInstalada() {
+  SpreadsheetApp.getUi().alert(
+    'Pedidos.gs: versión ' + VERSION + '.\n\nEl panel muestra la suya arriba a la derecha. Si no coinciden, ' +
+    'volvé a pegar los dos archivos. Si en el celular se ve otra, falta publicar una "Nueva versión" ' +
+    'en Implementar → Administrar implementaciones.'
+  );
 }
 
 function panel(modo) {
@@ -282,6 +297,7 @@ function datosIniciales() {
     vendedoras: VENDEDORAS.map(function (v) { return v.nombre; }),
     diasHabiles: DIAS_HABILES_ENTREGA,
     clientes: listarClientes(),
+    version: VERSION,
   };
 }
 

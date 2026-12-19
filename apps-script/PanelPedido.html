@@ -23,6 +23,8 @@
     .tabs { display: flex; gap: 4px; padding: 10px 18px 0; border-bottom: 1px solid var(--line); background: #fff; }
     .tab { border: 0; background: none; padding: 9px 14px; font: inherit; font-weight: bold; color: var(--soft); cursor: pointer; border-bottom: 3px solid transparent; }
     .tab.activa { color: var(--accent); border-bottom-color: var(--accent); }
+    .version { margin-left: auto; align-self: center; color: var(--soft); font-size: 11px; white-space: nowrap; }
+    .version.distinta { color: var(--warn); font-weight: bold; }
     .contenido { height: calc(100% - 44px); }
 
     /* Nuevo pedido: datos generales + totales a la izquierda, productos a la derecha. */
@@ -120,6 +122,7 @@
   <nav class="tabs">
     <button type="button" class="tab activa" data-tab="nuevo" onclick="mostrarTab('nuevo')">Nuevo pedido</button>
     <button type="button" class="tab" data-tab="pendientes" onclick="mostrarTab('pendientes')">Pendientes</button>
+    <span id="version" class="version"></span>
   </nav>
 
   <div class="contenido">
@@ -192,6 +195,8 @@
 
   <script>
     var MODO = '<?= modo ?>';
+    // Tiene que coincidir con VERSION de Pedidos.gs (se suben juntas en cada cambio).
+    var VERSION_PANEL = '2026.12.19';
     var precios = [];
     var vendedora = '';
     var diasHabiles = 12;
@@ -648,6 +653,22 @@
         .listarPendientes();
     }
 
+    /** Pie con la versión. Si Pedidos.gs es de otra versión (o anterior a que existiera), avisa. */
+    function mostrarVersion(versionScript) {
+      var el = document.getElementById('version');
+      if (versionScript === VERSION_PANEL) {
+        el.textContent = 'Versión ' + VERSION_PANEL;
+        el.classList.remove('distinta');
+        return;
+      }
+      el.textContent = '⚠ Versiones distintas';
+      el.classList.add('distinta');
+      var detalle = 'Pedidos.gs y PanelPedido.html son de versiones distintas (script: ' + (versionScript || 'anterior') +
+        ', panel: ' + VERSION_PANEL + '): volvé a pegar los dos.';
+      el.title = detalle;
+      document.getElementById('error').textContent = detalle;
+    }
+
     // ─── Inicio ──────────────────────────────────────────────────────────────
     if (MODO !== 'ventana') document.querySelectorAll('.soloVentana').forEach(function (el) { el.classList.add('oculto'); });
     precargarFechas();
@@ -655,6 +676,7 @@
       .withSuccessHandler(function (d) {
         precios = d.precios || [];
         clientes = d.clientes || [];
+        mostrarVersion(d.version);
         diasHabiles = d.diasHabiles || diasHabiles;
         pintarVendedoras(d.vendedoras || []);
         precargarFechas();

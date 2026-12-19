@@ -11,5 +11,8 @@ Código del panel de pedidos de la planilla. No corre en el sitio: se pega en
 
 Instalación y circuito completo: [`docs/pedidos-google-sheets.md`](../docs/pedidos-google-sheets.md).
 
-Si cambiás algo acá, volvé a pegarlo en el editor de Apps Script (no se sincroniza solo), ejecutá
-`configurarPlanilla` y publicá una nueva versión de la App web.
+Si cambiás algo acá, subí la versión en **los dos** archivos (`VERSION` en `Pedidos.gs` y
+`VERSION_PANEL` en `PanelPedido.html`, mismo valor, formato `AAAA.MM.DD`, con `.2` si hay dos el
+mismo día). Después volvé a pegarlos en el editor de Apps Script (no se sincroniza solo), ejecutá
+`configurarPlanilla` y publicá una nueva versión de la App web. El panel muestra la versión y avisa
+si los dos archivos pegados no coinciden.
