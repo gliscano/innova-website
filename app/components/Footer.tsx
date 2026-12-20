@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link"
 
+import { absoluteUrl } from "@/app/lib/siteUrl"
+
 export default function Footer() {
   return (
     <footer style={{ background: 'var(--surface)', borderTop: '1px solid var(--line)' }}>
@@ -139,10 +141,32 @@ export default function Footer() {
             <p className="text-base copperplate-condensed-ligth-font" style={{ color: 'var(--ink-faint)' }}>
               &copy; 2026 Innova Tech. Todos los derechos reservados.
             </p>
-            <div className="mt-4 md:mt-0">
+            <div className="mt-4 md:mt-0 flex flex-col md:flex-row items-center gap-2 md:gap-6 text-center">
               <Link href="/terminos-y-condiciones" className="text-sm copperplate-condensed-ligth-font" style={{ color: 'var(--ink-soft)' }}>
                 Términos y Condiciones
               </Link>
+              {/* Res. 424/2020: acceso directo para revocar compras a distancia. */}
+              <a
+                href={`https://wa.me/5491171142152?text=${encodeURIComponent(
+                  `Hola, quiero ejercer mi derecho de arrepentimiento.\n\nLeí las condiciones: ${absoluteUrl('/terminos-y-condiciones#arrepentimiento')}\n\nN.º de pedido: `
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm copperplate-condensed-ligth-font"
+                style={{ color: 'var(--ink-soft)' }}
+              >
+                Botón de arrepentimiento
+              </a>
+              {/* Res. 38/2017: enlace obligatorio a la Ventanilla Única Federal de reclamos. */}
+              <a
+                href="https://www.argentina.gob.ar/produccion/defensadelconsumidor/formulario"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm copperplate-condensed-ligth-font"
+                style={{ color: 'var(--ink-soft)' }}
+              >
+                Defensa de las y los Consumidores. Para reclamos ingrese aquí
+              </a>
             </div>
           </div>
         </div>
