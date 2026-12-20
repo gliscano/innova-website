@@ -4,6 +4,8 @@ import Footer from './components/Footer'
 import FAQ from './components/FAQ'
 import DesignCatalog from './components/gallery/DesignCatalog'
 import { getCachedFolders } from './lib/cloudinaryFolders'
+import { DESIGN_COUNT } from './data/catalogData'
+import { sortFeatured } from './data/featured'
 import { SITE_URL } from './lib/siteUrl'
 import HeroProps from './components/HeroProps'
 import { HeroGallery } from './components/hero/HeroGallery'
@@ -17,7 +19,7 @@ export const metadata: Metadata = {
   // El título va escrito completo acá a propósito: `title.template` del layout no aplica al mismo
   // segmento donde se define, y la home comparte segmento con el layout raíz.
   title: 'Innova - Fondos Fotográficos y Backdrops para Fotógrafos, eventos y marcas',
-  description: 'Más de 4.500 diseños de fondos fotográficos en alta definición, distintas medidas y fondos personalizados para fotógrafos y eventos.',
+  description: `Más de ${DESIGN_COUNT} diseños de fondos fotográficos en alta definición, distintas medidas y fondos personalizados para fotógrafos y eventos.`,
   alternates: { canonical: SITE_URL },
   openGraph: {
     title: 'Innova Backdrops | Fondos fotográficos personalizados',
@@ -45,8 +47,8 @@ export default async function Home() {
     isCollection,
   }))
   // Collage del hero: los destacados con miniatura, uno por categoría (cada carpeta es una).
-  const heroCollage = folders
-    .filter((f) => f.featured && f.thumbnailId)
+  const heroCollage = sortFeatured(folders)
+    .filter((f) => f.thumbnailId)
     .slice(0, 6)
     .map(({ folderName, title, thumbnailId }) => ({ folderName, title, thumbnailId: thumbnailId as string }))
   return (

@@ -1,3 +1,4 @@
+import { DESIGN_COUNT } from './catalogData'
 
 export interface ContentSet {
   title: string
@@ -32,7 +33,7 @@ export const contentSets: ContentSet[] = [
     title: "Fondos que",
     highlight: "transforman",
     subtitle: "tu fotografía.",
-    tagline: "+4.500 diseños en alta definición",
+    tagline: `+${DESIGN_COUNT} diseños en alta definición`,
     buttonText: "Explorar diseños",
     secondaryButtonText: "Consultar precios",
     secondaryButtonUrl: "/prices",

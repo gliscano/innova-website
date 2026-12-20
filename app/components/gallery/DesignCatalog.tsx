@@ -7,6 +7,8 @@ import { trackSearch } from "@/app/utils/tracking"
 import type { CloudinaryFolder } from "@/app/types/catalog"
 import CardCatalog from "./CardCatalog"
 import NavidadBanner from "../NavidadBanner"
+import { DESIGN_COUNT } from "@/app/data/catalogData"
+import { isFeatured, sortFeatured } from "@/app/data/featured"
 
 interface Props {
   initialFolders: CloudinaryFolder[]
@@ -40,6 +42,9 @@ export default function InnovaCatalog({ initialFolders, headingLevel = "h2" }: P
     setSortBy,
     clearFilters,
   } = useProductSearch(initialFolders)
+  // Sin búsqueda también se ve la colección de Navidad (banner arriba de los destacados): es un
+  // catálogo más aunque su carpeta no esté en la lista, porque vive en /navidad.
+  const catalogCount = filteredProducts.length + (searchTerm.trim() ? 0 : 1)
 
 
   useEffect(() => {
@@ -166,10 +171,10 @@ export default function InnovaCatalog({ initialFolders, headingLevel = "h2" }: P
 
         {/* Meta count */}
         <p className="text-[13px] text-[#6B5F52] mb-6 flex items-center gap-2 flex-wrap" aria-live="polite">
-          <strong className="text-[#1F1A14] font-semibold">{filteredProducts.length}</strong>
-          {filteredProducts.length === 1 ? "catálogo" : "catálogos"}
+          <strong className="text-[#1F1A14] font-semibold">{catalogCount}</strong>
+          {catalogCount === 1 ? "catálogo" : "catálogos"}
           <span className="text-[#9C8E7C]">·</span>
-          <strong className="text-[#1F1A14] font-semibold">+4500</strong>
+          <strong className="text-[#1F1A14] font-semibold">+{DESIGN_COUNT}</strong>
           diseños en total
         </p>
 
@@ -213,9 +218,10 @@ export default function InnovaCatalog({ initialFolders, headingLevel = "h2" }: P
           }
 
           // Navegación sin búsqueda: destacados y nuevos siempre visibles, límite solo en regulares
-          const allFeatured = filteredProducts.filter(f => f.featured)
-          const allNew = filteredProducts.filter(f => f.isNew && !f.featured)
-          const allRegular = filteredProducts.filter(f => !f.featured && !f.isNew)
+          // Destacados en el orden de temporada (featuredRank), no alfabético como el resto.
+          const allFeatured = sortFeatured(filteredProducts)
+          const allNew = filteredProducts.filter(f => f.isNew && !isFeatured(f.folderName))
+          const allRegular = filteredProducts.filter(f => !isFeatured(f.folderName) && !f.isNew)
           const featuredFolders = allFeatured
           const newFolders = allNew
           const regularFolders = expanded ? allRegular : allRegular.slice(0, visibleCount)

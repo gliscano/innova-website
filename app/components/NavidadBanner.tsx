@@ -35,13 +35,6 @@ export default function NavidadBanner() {
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
 
         <div className="relative z-10 flex flex-col justify-end w-full px-6 pb-8 lg:px-12 lg:pb-12">
-          <span
-            className="inline-block mb-2 sm:mb-3 px-2 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10px] sm:text-xs uppercase tracking-widest font-semibold self-start copperplate-bold-font"
-            style={{ background: 'var(--surface)', color: 'var(--accent)' }}
-          >
-            Lanzamiento
-          </span>
-
           <h2 className="copperplate-bold-font text-white text-3xl sm:text-4xl lg:text-5xl font-bold drop-shadow-lg mb-5">
             Colección Navidad 2026
           </h2>

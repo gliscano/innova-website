@@ -114,3 +114,58 @@ export function trackInspirationCardClick(displayName?: string): void {
     event_label: displayName || 'unknown',
   })
 }
+
+/**
+ * El cliente completó sus datos en `/pedido/[clave]` y quedó por transferir. Es el último paso
+ * medible antes del pago, que se confirma fuera del sitio.
+ */
+export function trackOrderDataSubmitted(value: number, numItems: number): void {
+  if (typeof window === 'undefined') return
+  gaEvent('order_data_submitted', {
+    event_category: 'checkout',
+    value,
+    currency: 'ARS',
+    num_items: numItems,
+  })
+  if (window.fbq) {
+    window.fbq('track', 'AddPaymentInfo', { value, currency: 'ARS', num_items: numItems })
+  }
+}
+
+/**
+ * Diseño agregado a "Mi pedido" (el carrito del catálogo). Primer paso del embudo:
+ * AddToCart → InitiateCheckout (envío por WhatsApp) → AddPaymentInfo (`/pedido/[clave]`).
+ */
+export function trackAddToCart(category: string, value?: number, product?: string): void {
+  if (typeof window === 'undefined') return
+  gaEvent('add_to_cart', {
+    event_category: 'cart',
+    event_label: category || 'unknown',
+    product: product ?? '',
+    currency: 'ARS',
+    value: value ?? 0,
+  })
+  if (window.fbq) {
+    window.fbq('track', 'AddToCart', {
+      content_category: category || '',
+      content_name: product ?? '',
+      currency: 'ARS',
+      value: value ?? 0,
+    })
+  }
+}
+
+/** "Mi pedido" enviado por WhatsApp a una vendedora. */
+export function trackBeginCheckout(value: number, numItems: number, seller: string): void {
+  if (typeof window === 'undefined') return
+  gaEvent('begin_checkout', {
+    event_category: 'cart',
+    event_label: seller,
+    currency: 'ARS',
+    value,
+    num_items: numItems,
+  })
+  if (window.fbq) {
+    window.fbq('track', 'InitiateCheckout', { currency: 'ARS', value, num_items: numItems })
+  }
+}

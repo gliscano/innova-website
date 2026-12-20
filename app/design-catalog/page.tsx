@@ -4,15 +4,16 @@ import Footer from '../components/Footer'
 import DesignCatalog from '../components/gallery/DesignCatalog'
 import JsonLd, { breadcrumbSchema, catalogItemListSchema } from '../components/JsonLd'
 import { getCachedFolders } from '../lib/cloudinaryFolders'
+import { DESIGN_COUNT } from '../data/catalogData'
 import { SITE_URL, absoluteUrl, DESIGN_CATALOG_OG_IMAGE } from '../lib/siteUrl'
 
 export const metadata: Metadata = {
   title: 'Catálogo de Diseños',
-  description: 'Explorá más de 10.000 diseños de fondos fotográficos. Filtrá por categoría, estilo y medida. Infantiles, Boho, Navidad, Baby Shower y mucho más.',
+  description: `Explorá más de ${DESIGN_COUNT} diseños de fondos fotográficos. Filtrá por categoría, estilo y medida. Infantiles, Boho, Navidad, Baby Shower y mucho más.`,
   alternates: { canonical: absoluteUrl('/design-catalog') },
   openGraph: {
     title: 'Catálogo de Diseños | Innova',
-    description: 'Más de 10.000 fondos fotográficos para cada tipo de sesión.',
+    description: `Más de ${DESIGN_COUNT} fondos fotográficos para cada tipo de sesión.`,
     url: absoluteUrl('/design-catalog'),
     images: [DESIGN_CATALOG_OG_IMAGE],
   },

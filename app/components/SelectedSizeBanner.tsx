@@ -3,13 +3,21 @@
 import { useState } from 'react'
 import { useSelectedSize } from '@/app/context/SelectedSizeContext'
 import { SizeSelectorCompact } from '@/app/components/SizeSelectorCompact'
+import { cartProductNote } from '@/app/context/CartContext'
 
+/** Segundo paso, debajo del banner y antes de la grilla. */
+function StepTwo() {
+  return <p className="mb-3 text-sm font-semibold text-[#4a3a2a]">2. Seleccioná tus diseños</p>
+}
+
+/** Paso 1 de la compra en el catálogo: producto y medida. Después, el paso 2 (los diseños). */
 export default function SelectedSizeBanner() {
-  const { selectedSize, setSelectedSize } = useSelectedSize()
+  const { selectedSize, setSelectedSize, lastSelectedSize } = useSelectedSize()
   const [expanded, setExpanded] = useState(true)
 
   if (selectedSize) {
     return (
+      <>
       <div className="flex items-center justify-between gap-3 mb-4 px-4 py-3 rounded-2xl bg-amber-50 border border-amber-200">
         <div className="flex items-center gap-2 min-w-0">
           <div className="w-7 h-7 rounded-full bg-amber-400 flex items-center justify-center shrink-0">
@@ -18,9 +26,12 @@ export default function SelectedSizeBanner() {
             </svg>
           </div>
           <div className="min-w-0">
-            <p className="text-xs text-amber-700 font-medium leading-none mb-0.5">Tamaño elegido</p>
+            <p className="text-xs text-amber-700 font-medium leading-none mb-0.5">1. Producto y medida</p>
             <p className="text-sm font-bold text-gray-900 truncate">
               {selectedSize.label}
+              {cartProductNote(selectedSize) && (
+                <span className="font-semibold text-gray-700"> · {cartProductNote(selectedSize)}</span>
+              )}
               {selectedSize.fromPrice && (
                 <span className="ml-2 font-normal text-amber-700">
                   ${selectedSize.fromPrice.toLocaleString('es-AR')}
@@ -36,18 +47,20 @@ export default function SelectedSizeBanner() {
           Cambiar
         </button>
       </div>
+      <StepTwo />
+      </>
     )
   }
 
   return (
+    <>
     <div className="mb-4 rounded-2xl border border-gray-200 overflow-hidden">
       <button
         onClick={() => setExpanded(v => !v)}
         className="w-full flex items-center justify-between px-4 py-3 bg-gray-50 hover:bg-gray-100 transition-colors text-left"
       >
         <div className="flex flex-col text-left">
-          <span className="text-sm text-[#4a3a2a] font-semibold">Elegí la medida de tu fondo</span>
-          <span className="text-xs text-[#9B8E82] leading-none mt-0.5">Te mostramos el precio al instante</span>
+          <span className="text-sm text-[#4a3a2a] font-semibold">1. Elegí producto y medida</span>
         </div>
         <svg
           className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`}
@@ -58,9 +71,15 @@ export default function SelectedSizeBanner() {
       </button>
       {expanded && (
         <div className="px-4 py-4 bg-white">
-          <SizeSelectorCompact onSelect={(size) => { setSelectedSize(size); setExpanded(false) }} variant="light" />
+          <SizeSelectorCompact
+            onSelect={(size) => { setSelectedSize(size); setExpanded(false) }}
+            variant="light"
+            initialSize={lastSelectedSize}
+          />
         </div>
       )}
     </div>
+    <StepTwo />
+    </>
   )
 }
