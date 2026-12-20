@@ -12,7 +12,7 @@ const config = [
   {
     // ESLint 9 solo ignora `node_modules` por defecto: el resto va explícito, o el lint recorre
     // los chunks generados de `.next` y tarda minutos en fallar con ruido inútil.
-    ignores: ['.next/**', 'out/**', 'build/**', 'next-env.d.ts', 'design-extracted/**', '.agents/**'],
+    ignores: ['.next/**', 'out/**', 'build/**', 'next-env.d.ts', '.agents/**'],
   },
   ...coreWebVitals,
   ...typescript,
