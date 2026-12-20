@@ -11,7 +11,7 @@ export interface CatalogItem {
   /**
    * Posición dentro de "Destacados" (menor = primero). Los destacados sin número van después, en orden
    * alfabético. Se ajusta según la temporada: hoy, primer trimestre (San Valentín, vuelta al cole,
-   * Pascuas) arriba; Halloween y Egresados al final.
+   * Pascuas) arriba.
    */
   featuredRank?: number
   recommendedUse?: string[]
@@ -290,8 +290,7 @@ export const catalogData: CatalogItem[] = [
     imageCount: 152,
     description: "Misterio y diversión en cada rincón espeluznante",
     tags: ["halloween", "calabazas", "otoño", "murciélagos", "murcielagos", "noche", "misterio", "hojas secas", "linterna", "espeluznante", "Disfraz", "Fantasma", "Bruja", "Vampiro", "Telarañas", "Murciélago", "Gato negro", "Truco o trato", "Aterrador", "noche de brujas", "terror", "fantasmas", "naranja", "disfraces", "sustos"],
-    featured: true,
-    featuredRank: 90,
+    featured: false,
     recommendedUse: ["fotografía infantil", "temáticas halloween", "decoración de temporada"],
     isFluo: false,
     isRealistic: true,
@@ -501,8 +500,7 @@ export const catalogData: CatalogItem[] = [
     imageCount: 54,
     description: "Celebración de logro que inspira nuevos caminos",
     tags: ["egresados", "graduación", "graduacion", "graduacion 2025", "graduacion 2026", "felicidades", "felicitaciones", "exitos"],
-    featured: true,
-    featuredRank: 91,
+    featured: false,
     recommendedUse: ["egresados", "graduacion", "graduacion 2025", "graduacion 2026", "graduacion 2027", "graduacion 2028", "graduacion 2029", "graduacion 2030", "graduacion 2031", "graduacion 2032", "graduacion 2033", "graduacion 2034", "graduacion 2035", "graduacion 2036", "graduacion 2037", "graduacion 2038", "graduacion 2039", "graduacion 2040"],
     isFluo: false,
     isRealistic: false,
