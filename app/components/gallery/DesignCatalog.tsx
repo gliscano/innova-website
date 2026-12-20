@@ -7,10 +7,13 @@ import { trackSearch } from "@/app/utils/tracking"
 import type { CloudinaryFolder } from "@/app/types/catalog"
 import CardCatalog from "./CardCatalog"
 import NavidadBanner from "../NavidadBanner"
+import { formatDesignCount } from "@/app/utils/catalogUtils"
 import { isFeatured, sortFeatured } from "@/app/data/featured"
 
 interface Props {
   initialFolders: CloudinaryFolder[]
+  /** Total de diseños en Cloudinary (`getCachedDesignCount`). */
+  designCount: number
   /**
    * El catálogo se monta en la home (que ya tiene su H1 en el hero), en /prices y como contenido
    * principal de /design-catalog, donde tiene que aportar el H1. Default "h2" para no generar un
@@ -25,7 +28,7 @@ const sortLabels: Record<string, string> = {
   count: "Más diseños",
 }
 
-export default function InnovaCatalog({ initialFolders, headingLevel = "h2" }: Props) {
+export default function InnovaCatalog({ initialFolders, designCount, headingLevel = "h2" }: Props) {
   const Heading = headingLevel
   const sortRef = useRef<HTMLDivElement>(null)
   const searchTrackedRef = useRef(false)
@@ -41,6 +44,9 @@ export default function InnovaCatalog({ initialFolders, headingLevel = "h2" }: P
     setSortBy,
     clearFilters,
   } = useProductSearch(initialFolders)
+  // Sin búsqueda también se ve la colección de Navidad (banner arriba de los destacados): es un
+  // catálogo más aunque su carpeta no esté en la lista, porque vive en /navidad.
+  const catalogCount = filteredProducts.length + (searchTerm.trim() ? 0 : 1)
 
 
   useEffect(() => {
@@ -167,10 +173,10 @@ export default function InnovaCatalog({ initialFolders, headingLevel = "h2" }: P
 
         {/* Meta count */}
         <p className="text-[13px] text-[#6B5F52] mb-6 flex items-center gap-2 flex-wrap" aria-live="polite">
-          <strong className="text-[#1F1A14] font-semibold">{filteredProducts.length}</strong>
-          {filteredProducts.length === 1 ? "catálogo" : "catálogos"}
+          <strong className="text-[#1F1A14] font-semibold">{catalogCount}</strong>
+          {catalogCount === 1 ? "catálogo" : "catálogos"}
           <span className="text-[#9C8E7C]">·</span>
-          <strong className="text-[#1F1A14] font-semibold">+4500</strong>
+          <strong className="text-[#1F1A14] font-semibold">{formatDesignCount(designCount)}</strong>
           diseños en total
         </p>
 

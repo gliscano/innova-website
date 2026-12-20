@@ -32,7 +32,8 @@ export const contentSets: ContentSet[] = [
     title: "Fondos que",
     highlight: "transforman",
     subtitle: "tu fotografía.",
-    tagline: "+4.500 diseños en alta definición",
+    // {cantidad} se reemplaza por el total de Cloudinary ("+5.800"), ver getCachedDesignCount.
+    tagline: "{cantidad} diseños en alta definición",
     buttonText: "Explorar diseños",
     secondaryButtonText: "Consultar precios",
     secondaryButtonUrl: "/prices",

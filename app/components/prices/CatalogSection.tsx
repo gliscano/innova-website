@@ -8,10 +8,11 @@ import type { CloudinaryFolder } from '@/app/types/catalog'
 interface Props {
   sel: Sel
   initialFolders: CloudinaryFolder[]
+  designCount: number
 }
 
 const CatalogSection = forwardRef<HTMLDivElement, Props>(function CatalogSection(
-  { sel, initialFolders },
+  { sel, initialFolders, designCount },
   ref
 ) {
   return (
@@ -23,7 +24,7 @@ const CatalogSection = forwardRef<HTMLDivElement, Props>(function CatalogSection
           </div>
         </div>
       </div>
-      <InnovaCatalog initialFolders={initialFolders} />
+      <InnovaCatalog initialFolders={initialFolders} designCount={designCount} />
     </div>
   )
 })

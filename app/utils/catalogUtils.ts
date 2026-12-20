@@ -77,3 +77,14 @@ export function publicIdFromCloudinaryUrl(url: string | null | undefined): strin
   return idSegments.map(decodeSegment).join('/').replace(/\.[a-z0-9]+$/i, '') || null
 }
 
+
+/** Último total conocido de diseños, por si Cloudinary no responde (dic-2026: 5.894). */
+export const DESIGN_COUNT_FALLBACK = 5800
+
+/**
+ * Total de diseños para mostrar: redondeado hacia abajo a la centena, con separador argentino
+ * ("+5.800"). Hacia abajo para que "+" siga siendo cierto.
+ */
+export function formatDesignCount(total: number): string {
+  return `+${(Math.floor(total / 100) * 100).toLocaleString('es-AR')}`
+}

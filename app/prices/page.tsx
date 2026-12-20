@@ -4,7 +4,7 @@ import Header from '../components/Header'
 import Footer from '../components/Footer'
 import PriceList from '../components/PriceList'
 import JsonLd, { breadcrumbSchema, priceProductsSchema } from '../components/JsonLd'
-import { getCachedFolders } from '../lib/cloudinaryFolders'
+import { getCachedDesignCount, getCachedFolders } from '../lib/cloudinaryFolders'
 import { SITE_URL, absoluteUrl, DEFAULT_OG_IMAGE } from '../lib/siteUrl'
 
 export const metadata: Metadata = {
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 }
 
 export default async function PricesPage() {
-  const folders = await getCachedFolders()
+  const [folders, designCount] = await Promise.all([getCachedFolders(), getCachedDesignCount()])
   return (
     <div className="min-h-screen flex flex-col">
       <JsonLd data={priceProductsSchema()} />
@@ -32,7 +32,7 @@ export default async function PricesPage() {
       />
       <Header />
       <main className="flex-grow prices-page">
-        <PriceList initialFolders={folders} />
+        <PriceList initialFolders={folders} designCount={designCount} />
       </main>
       <Footer />
     </div>
