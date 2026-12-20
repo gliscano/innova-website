@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { getCachedFolders } from './lib/cloudinaryFolders'
 import { absoluteUrl, catalogUrl } from './lib/siteUrl'
+import { isFeatured } from './data/featured'
 
 /** Rutas estáticas, de mayor a menor prioridad comercial. */
 const STATIC_ROUTES: Array<{ path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency'] }> = [
@@ -32,7 +33,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: catalogUrl(folder.folderName),
       lastModified: folder.createdAt ? new Date(folder.createdAt) : now,
       changeFrequency: 'weekly',
-      priority: folder.featured ? 0.8 : 0.7,
+      priority: isFeatured(folder.folderName) ? 0.8 : 0.7,
     }))
   } catch {
     categoryEntries = []

@@ -4,6 +4,7 @@ import Footer from './components/Footer'
 import FAQ from './components/FAQ'
 import DesignCatalog from './components/gallery/DesignCatalog'
 import { getCachedFolders } from './lib/cloudinaryFolders'
+import { sortFeatured } from './data/featured'
 import { SITE_URL } from './lib/siteUrl'
 import HeroProps from './components/HeroProps'
 import { HeroGallery } from './components/hero/HeroGallery'
@@ -45,8 +46,8 @@ export default async function Home() {
     isCollection,
   }))
   // Collage del hero: los destacados con miniatura, uno por categoría (cada carpeta es una).
-  const heroCollage = folders
-    .filter((f) => f.featured && f.thumbnailId)
+  const heroCollage = sortFeatured(folders)
+    .filter((f) => f.thumbnailId)
     .slice(0, 6)
     .map(({ folderName, title, thumbnailId }) => ({ folderName, title, thumbnailId: thumbnailId as string }))
   return (

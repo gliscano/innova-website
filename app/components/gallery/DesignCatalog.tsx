@@ -7,6 +7,7 @@ import { trackSearch } from "@/app/utils/tracking"
 import type { CloudinaryFolder } from "@/app/types/catalog"
 import CardCatalog from "./CardCatalog"
 import NavidadBanner from "../NavidadBanner"
+import { isFeatured, sortFeatured } from "@/app/data/featured"
 
 interface Props {
   initialFolders: CloudinaryFolder[]
@@ -213,9 +214,10 @@ export default function InnovaCatalog({ initialFolders, headingLevel = "h2" }: P
           }
 
           // Navegación sin búsqueda: destacados y nuevos siempre visibles, límite solo en regulares
-          const allFeatured = filteredProducts.filter(f => f.featured)
-          const allNew = filteredProducts.filter(f => f.isNew && !f.featured)
-          const allRegular = filteredProducts.filter(f => !f.featured && !f.isNew)
+          // Destacados en el orden de temporada (featuredRank), no alfabético como el resto.
+          const allFeatured = sortFeatured(filteredProducts)
+          const allNew = filteredProducts.filter(f => f.isNew && !isFeatured(f.folderName))
+          const allRegular = filteredProducts.filter(f => !isFeatured(f.folderName) && !f.isNew)
           const featuredFolders = allFeatured
           const newFolders = allNew
           const regularFolders = expanded ? allRegular : allRegular.slice(0, visibleCount)

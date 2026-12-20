@@ -8,6 +8,12 @@ export interface CatalogItem {
   description: string
   tags: string[]
   featured: boolean
+  /**
+   * Posición dentro de "Destacados" (menor = primero). Los destacados sin número van después, en orden
+   * alfabético. Se ajusta según la temporada: hoy, primer trimestre (San Valentín, vuelta al cole,
+   * Pascuas) arriba; Halloween y Egresados al final.
+   */
+  featuredRank?: number
   recommendedUse?: string[]
   isFluo: boolean
   isRealistic: boolean
@@ -59,7 +65,8 @@ export const catalogData: CatalogItem[] = [
     recommendedUse:["sesiones infantiles", "sesiones de Pascua"],
     isFluo: false,
     isRealistic: false,
-    featured: false,
+    featured: true,
+    featuredRank: 3,
     catalogURL: null,
   },
   {
@@ -71,7 +78,8 @@ export const catalogData: CatalogItem[] = [
     imageCount: 175,
     description: "Amor en cada detalle que ilumina el corazón",
     tags: ["san valentin", "amor", "regalo", "regalos", "corazón", "corazones", "rosas", "rosas rojas", "rosas blancas", "rosas rosadas", "rosas rojas", "rosas blancas", "rosas rosadas", "rosas rojas", "rosas blancas", "rosas rosadas"],
-    featured: false,
+    featured: true,
+    featuredRank: 1,
     recommendedUse: ["san valentin", "amor", "regalo", "regalos", "corazón", "corazones", "rosas", "rosas rojas", "rosas blancas", "rosas rosadas"],
     isFluo: false,
     isRealistic: false,
@@ -102,6 +110,7 @@ export const catalogData: CatalogItem[] = [
     description: "Captura el orgullo de cada logro académico",
     tags: ["escolar", "educación", "estudiantes", "escuela", "graduación", "pizarrón", "pizarron", "libros", "infantil", "abc", "niños", "ninos", "biblioteca", "aula", "salón", "colegio", "salita", "preescolar", "juegos didacticos", "juguetes", "egresados", "vuelta al cole", "birrete", "útiles", "utiles", "mochila", "cuadernos", "primaria"],
     featured: true,
+    featuredRank: 2,
     recommendedUse: ["fotografía escolar", "sesiones de fin de curso", "niños en edad preescolar"],
     isFluo: false,
     isRealistic: false,
@@ -282,6 +291,7 @@ export const catalogData: CatalogItem[] = [
     description: "Misterio y diversión en cada rincón espeluznante",
     tags: ["halloween", "calabazas", "otoño", "murciélagos", "murcielagos", "noche", "misterio", "hojas secas", "linterna", "espeluznante", "Disfraz", "Fantasma", "Bruja", "Vampiro", "Telarañas", "Murciélago", "Gato negro", "Truco o trato", "Aterrador", "noche de brujas", "terror", "fantasmas", "naranja", "disfraces", "sustos"],
     featured: true,
+    featuredRank: 90,
     recommendedUse: ["fotografía infantil", "temáticas halloween", "decoración de temporada"],
     isFluo: false,
     isRealistic: true,
@@ -492,6 +502,7 @@ export const catalogData: CatalogItem[] = [
     description: "Celebración de logro que inspira nuevos caminos",
     tags: ["egresados", "graduación", "graduacion", "graduacion 2025", "graduacion 2026", "felicidades", "felicitaciones", "exitos"],
     featured: true,
+    featuredRank: 91,
     recommendedUse: ["egresados", "graduacion", "graduacion 2025", "graduacion 2026", "graduacion 2027", "graduacion 2028", "graduacion 2029", "graduacion 2030", "graduacion 2031", "graduacion 2032", "graduacion 2033", "graduacion 2034", "graduacion 2035", "graduacion 2036", "graduacion 2037", "graduacion 2038", "graduacion 2039", "graduacion 2040"],
     isFluo: false,
     isRealistic: false,
