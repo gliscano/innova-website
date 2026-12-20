@@ -3,8 +3,8 @@ import type { Metadata } from 'next'
 import Footer from './components/Footer'
 import FAQ from './components/FAQ'
 import DesignCatalog from './components/gallery/DesignCatalog'
-import { getCachedDesignCount, getCachedFolders } from './lib/cloudinaryFolders'
-import { formatDesignCount } from './utils/catalogUtils'
+import { getCachedFolders } from './lib/cloudinaryFolders'
+import { DESIGN_COUNT } from './data/catalogData'
 import { sortFeatured } from './data/featured'
 import { SITE_URL } from './lib/siteUrl'
 import HeroProps from './components/HeroProps'
@@ -15,13 +15,11 @@ import { HeroTopBar } from './components/hero/HeroTopBar'
 import TestimonialsSection from './components/TestimonialsSection'
 import StockPreview from './components/StockPreview'
 
-export async function generateMetadata(): Promise<Metadata> {
-  const designs = formatDesignCount(await getCachedDesignCount()).replace('+', 'Más de ')
-  return {
+export const metadata: Metadata = {
   // El título va escrito completo acá a propósito: `title.template` del layout no aplica al mismo
   // segmento donde se define, y la home comparte segmento con el layout raíz.
   title: 'Innova - Fondos Fotográficos y Backdrops para Fotógrafos, eventos y marcas',
-  description: `${designs} diseños de fondos fotográficos en alta definición, distintas medidas y fondos personalizados para fotógrafos y eventos.`,
+  description: `Más de ${DESIGN_COUNT} diseños de fondos fotográficos en alta definición, distintas medidas y fondos personalizados para fotógrafos y eventos.`,
   alternates: { canonical: SITE_URL },
   openGraph: {
     title: 'Innova Backdrops | Fondos fotográficos personalizados',
@@ -36,11 +34,10 @@ export async function generateMetadata(): Promise<Metadata> {
       },
     ],
   },
-  }
 }
 
 export default async function Home() {
-  const [folders, designCount] = await Promise.all([getCachedFolders(), getCachedDesignCount()])
+  const folders = await getCachedFolders()
   // El hero y la barra solo necesitan nombre, título y conteo de cada carpeta para el buscador;
   // las carpetas completas van únicamente a DesignCatalog.
   const searchFolders = folders.map(({ folderName, title, imageCount, isCollection }) => ({
@@ -58,10 +55,10 @@ export default async function Home() {
     <div className="min-h-screen flex flex-col">
       <HeroTopBar folders={searchFolders} />
       <main className="flex-grow">
-        <HeroGallery folders={searchFolders} collage={heroCollage} designCount={designCount} />
+        <HeroGallery folders={searchFolders} collage={heroCollage} />
         <StockPreview />
         {/* <InspirationSection /> */}
-        <DesignCatalog initialFolders={folders} designCount={designCount} />
+        <DesignCatalog initialFolders={folders} />
         <HeroProps />
         <Suspense fallback={null}>
           <TestimonialsSection />

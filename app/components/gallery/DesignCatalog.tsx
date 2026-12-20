@@ -7,13 +7,11 @@ import { trackSearch } from "@/app/utils/tracking"
 import type { CloudinaryFolder } from "@/app/types/catalog"
 import CardCatalog from "./CardCatalog"
 import NavidadBanner from "../NavidadBanner"
-import { formatDesignCount } from "@/app/utils/catalogUtils"
+import { DESIGN_COUNT } from "@/app/data/catalogData"
 import { isFeatured, sortFeatured } from "@/app/data/featured"
 
 interface Props {
   initialFolders: CloudinaryFolder[]
-  /** Total de diseños en Cloudinary (`getCachedDesignCount`). */
-  designCount: number
   /**
    * El catálogo se monta en la home (que ya tiene su H1 en el hero), en /prices y como contenido
    * principal de /design-catalog, donde tiene que aportar el H1. Default "h2" para no generar un
@@ -28,7 +26,7 @@ const sortLabels: Record<string, string> = {
   count: "Más diseños",
 }
 
-export default function InnovaCatalog({ initialFolders, designCount, headingLevel = "h2" }: Props) {
+export default function InnovaCatalog({ initialFolders, headingLevel = "h2" }: Props) {
   const Heading = headingLevel
   const sortRef = useRef<HTMLDivElement>(null)
   const searchTrackedRef = useRef(false)
@@ -176,7 +174,7 @@ export default function InnovaCatalog({ initialFolders, designCount, headingLeve
           <strong className="text-[#1F1A14] font-semibold">{catalogCount}</strong>
           {catalogCount === 1 ? "catálogo" : "catálogos"}
           <span className="text-[#9C8E7C]">·</span>
-          <strong className="text-[#1F1A14] font-semibold">{formatDesignCount(designCount)}</strong>
+          <strong className="text-[#1F1A14] font-semibold">+{DESIGN_COUNT}</strong>
           diseños en total
         </p>
 

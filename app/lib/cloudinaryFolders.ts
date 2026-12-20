@@ -1,6 +1,6 @@
 import { unstable_cache } from 'next/cache'
 import cloudinary from '@/app/utils/cloudinary'
-import { DESIGN_COUNT_FALLBACK, formatFolderName, publicIdFromCloudinaryUrl } from '@/app/utils/catalogUtils'
+import { formatFolderName, publicIdFromCloudinaryUrl } from '@/app/utils/catalogUtils'
 import { catalogData } from '@/app/data/catalogData'
 import type { CloudinaryFolder, CloudinarySubfolder } from '@/app/types/catalog'
 
@@ -200,29 +200,3 @@ export const getLatestFolderNames = unstable_cache(
   ['cloudinary-latest-folder-names'],
   { revalidate: 3600 }, // 1 hora — refresca automáticamente cuando se sube contenido nuevo
 )
-
-/**
- * Carpetas internas que no son diseños: no cuentan en el total. Navidad-2026 sí cuenta (está
- * fuera de /design-catalog pero sus diseños se venden en /navidad).
- */
-const INTERNAL_FOLDERS = ['latest-creations', 'innova-brand']
-
-
-/** Cantidad de diseños (imágenes) en Cloudinary, sin las carpetas internas. */
-async function fetchDesignCount(): Promise<number> {
-  try {
-    const excluded = INTERNAL_FOLDERS.map((f) => `asset_folder="${f}"`).join(' OR ')
-    const result = (await cloudinary.search
-      .expression(`resource_type:image AND (NOT (${excluded}))`)
-      .max_results(1)
-      .execute()) as { total_count?: number }
-    return result.total_count && result.total_count > 0 ? result.total_count : DESIGN_COUNT_FALLBACK
-  } catch (err) {
-    console.error('[cloudinaryFolders] No se pudo contar los diseños:', err)
-    return DESIGN_COUNT_FALLBACK
-  }
-}
-
-export const getCachedDesignCount = unstable_cache(fetchDesignCount, ['cloudinary-design-count'], {
-  revalidate: 86400, // 24h, como las carpetas
-})

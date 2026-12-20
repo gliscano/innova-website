@@ -10,14 +10,11 @@ import { searchThemes, type HeroSearchFolder } from "@/app/utils/heroSearch"
 import { trackHeroCta } from "@/app/utils/tracking"
 import { GalleryCard, type HeroCollageItem } from "./GalleryCard"
 import { NoResults, SearchResults } from "./HeroTopBar"
-import { formatDesignCount } from "@/app/utils/catalogUtils"
 
 interface HeroGalleryProps {
   folders: HeroSearchFolder[]
   /** Destacados del catálogo para el collage de la computadora (hasta 6, una por categoría). */
   collage: HeroCollageItem[]
-  /** Total de diseños en Cloudinary, para la bajada del título. */
-  designCount: number
 }
 
 const NAVIDAD_IMAGE = "/images/innova/navidad/navidad-1.webp"
@@ -31,7 +28,7 @@ const focusRing =
  * Celular: título, reseñas y los dos botones. Computadora: título, buscador, franja de Navidad y
  * los botones a la izquierda; collage clickeable a la derecha.
  */
-export function HeroGallery({ folders, collage, designCount }: HeroGalleryProps) {
+export function HeroGallery({ folders, collage }: HeroGalleryProps) {
   const content = contentSets[0]
 
   // El CTA primario baja a la sección #catalog de la misma página, con scroll suave; el href
@@ -56,7 +53,7 @@ export function HeroGallery({ folders, collage, designCount }: HeroGalleryProps)
 
           {/* Línea corta + reseñas: dos renglones en el celular, una fila en la computadora */}
           <div className="order-2 mt-2.5 lg:mt-[18px] flex flex-col lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-4 lg:gap-y-1 text-[15px] xl:text-[17px] text-[var(--ink-soft)] lg:whitespace-nowrap">
-            <p>{content.tagline.replace('{cantidad}', formatDesignCount(designCount))}</p>
+            <p>{content.tagline}</p>
             <span aria-hidden className="hidden lg:block w-px h-4 bg-[var(--line-strong)]" />
             <a
               href={reviewsUrl}

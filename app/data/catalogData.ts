@@ -20,6 +20,12 @@ export interface CatalogItem {
   catalogURL: string | null
 }
 
+/**
+ * Cantidad de diseños que muestra la web ("+5.800 diseños"). Se actualiza a mano: redondeado hacia
+ * abajo a la centena del total de imágenes en Cloudinary (dic-2026: 5.894).
+ */
+export const DESIGN_COUNT = '5.800'
+
 export const catalogData: CatalogItem[] = [
   {
     id: 31,

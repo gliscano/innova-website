@@ -1,3 +1,4 @@
+import { DESIGN_COUNT } from './catalogData'
 
 export interface ContentSet {
   title: string
@@ -32,8 +33,7 @@ export const contentSets: ContentSet[] = [
     title: "Fondos que",
     highlight: "transforman",
     subtitle: "tu fotografía.",
-    // {cantidad} se reemplaza por el total de Cloudinary ("+5.800"), ver getCachedDesignCount.
-    tagline: "{cantidad} diseños en alta definición",
+    tagline: `+${DESIGN_COUNT} diseños en alta definición`,
     buttonText: "Explorar diseños",
     secondaryButtonText: "Consultar precios",
     secondaryButtonUrl: "/prices",

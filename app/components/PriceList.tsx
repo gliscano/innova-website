@@ -12,11 +12,10 @@ import PriceHero from './prices/PriceHero'
 import GuidedPicker from './prices/GuidedPicker'
 import StickyBar from './prices/StickyBar'
 import CatalogSection from './prices/CatalogSection'
-import { DESIGN_COUNT_FALLBACK } from '@/app/utils/catalogUtils'
 
 const ACCENT = '#b5532e'
 
-export default function PriceList({ initialFolders, designCount }: { initialFolders?: CloudinaryFolder[]; designCount?: number }) {
+export default function PriceList({ initialFolders }: { initialFolders?: CloudinaryFolder[] }) {
   const { setSelectedSize } = useSelectedSize()
   const [sel, setSel] = useState<Sel>({ familyId: 'p290', largoIndex: null, finish: 'hd' })
   const catRef = useRef<HTMLDivElement>(null)
@@ -51,7 +50,6 @@ export default function PriceList({ initialFolders, designCount }: { initialFold
         <CatalogSection
           sel={sel}
           initialFolders={initialFolders}
-          designCount={designCount ?? DESIGN_COUNT_FALLBACK}
           ref={catRef}
         />
       )}
