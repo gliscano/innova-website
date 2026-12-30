@@ -59,6 +59,10 @@ export default function RootLayout({
   return (
     <html lang="es">
       <head>
+        {/* Verificación del dominio en Meta Business. Va literal en <head> (no en `metadata`, que Next puede
+            enviar por streaming fuera del head). No borrar: Meta la vuelve a comprobar. */}
+        <meta name="facebook-domain-verification" content="qnzyfesousw60rw2y0ape9d8ydx5p3" />
+
         {/* Preconnect a dominios externos para reducir latencia */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
