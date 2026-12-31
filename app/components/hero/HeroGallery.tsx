@@ -4,7 +4,8 @@ import React, { useEffect, useMemo, useRef, useState, type KeyboardEvent as Reac
 import Image from "next/image"
 import Link from "next/link"
 import { Search } from "lucide-react"
-import { contentSets, NAVIDAD_URL } from "@/app/data/heroGalleryData"
+import { contentSets } from "@/app/data/heroGalleryData"
+import { seasonalCampaign, seasonalCampaignSubtitle } from "@/app/data/seasonalCampaign"
 import { useSearchTracking } from "@/app/hooks/useSearchTracking"
 import { searchThemes, type HeroSearchFolder } from "@/app/utils/heroSearch"
 import { trackHeroCta } from "@/app/utils/tracking"
@@ -17,15 +18,13 @@ interface HeroGalleryProps {
   collage: HeroCollageItem[]
 }
 
-const NAVIDAD_IMAGE = "/images/innova/navidad/navidad-1.webp"
-
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2"
 
 /**
  * Primera pantalla de la portada.
  *
- * Celular: título, reseñas y los dos botones. Computadora: título, buscador, franja de Navidad y
+ * Celular: título, reseñas y los dos botones. Computadora: título, buscador, franja de temporada y
  * los botones a la izquierda; collage clickeable a la derecha.
  */
 export function HeroGallery({ folders, collage }: HeroGalleryProps) {
@@ -88,7 +87,7 @@ export function HeroGallery({ folders, collage }: HeroGalleryProps) {
             </Link>
           </div>
 
-          <NavidadStripDesktop />
+          <SeasonalStripDesktop count={folders.find((folder) => folder.folderName === seasonalCampaign.folderName)?.imageCount} />
         </div>
 
         {/* Collage de la computadora: 3×2 con los destacados del catálogo */}
@@ -104,18 +103,18 @@ export function HeroGallery({ folders, collage }: HeroGalleryProps) {
   )
 }
 
-function NavidadStripDesktop() {
+function SeasonalStripDesktop({ count }: { count?: number }) {
   return (
     <Link
-      href={NAVIDAD_URL}
+      href={seasonalCampaign.href}
       className={`hidden lg:grid order-5 mt-5 max-w-[520px] grid-cols-[120px_1fr_auto] gap-4 items-center rounded-[14px] overflow-hidden pr-5 bg-[var(--ink)] ${focusRing}`}
     >
       <div className="relative h-[84px]">
-        <Image src={NAVIDAD_IMAGE} alt="" fill sizes="120px" className="object-cover" />
+        <Image src={seasonalCampaign.image} alt="" fill sizes="120px" className="object-cover object-[80%_center]" />
       </div>
       <div>
-        <p className="text-[13px] text-white/75">Temporada · en el catálogo</p>
-        <p className="copperplate-bold-font text-[21px] leading-tight text-white">Colección Navidad 2026</p>
+        <p className="text-[13px] text-white/75">{seasonalCampaignSubtitle(count)}</p>
+        <p className="copperplate-bold-font text-[21px] leading-tight text-white">{seasonalCampaign.title}</p>
       </div>
       <span className="text-[15px] font-medium text-white">Ver colección →</span>
     </Link>
