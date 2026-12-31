@@ -6,7 +6,7 @@ import { useProductSearch } from "../../hooks/useProductSearch"
 import { trackSearch } from "@/app/utils/tracking"
 import type { CloudinaryFolder } from "@/app/types/catalog"
 import CardCatalog from "./CardCatalog"
-import NavidadBanner from "../NavidadBanner"
+import SeasonalBanner from "../SeasonalBanner"
 import { DESIGN_COUNT } from "@/app/data/catalogData"
 import { isFeatured, sortFeatured } from "@/app/data/featured"
 
@@ -42,9 +42,8 @@ export default function InnovaCatalog({ initialFolders, headingLevel = "h2" }: P
     setSortBy,
     clearFilters,
   } = useProductSearch(initialFolders)
-  // Sin búsqueda también se ve la colección de Navidad (banner arriba de los destacados): es un
-  // catálogo más aunque su carpeta no esté en la lista, porque vive en /navidad.
-  const catalogCount = filteredProducts.length + (searchTerm.trim() ? 0 : 1)
+  // El banner de temporada enlaza a una carpeta que ya está en la lista.
+  const catalogCount = filteredProducts.length
 
 
   useEffect(() => {
@@ -236,7 +235,7 @@ export default function InnovaCatalog({ initialFolders, headingLevel = "h2" }: P
                     Destacados
                   </h3>
                   {/* La colección de temporada encabeza los destacados */}
-                  <NavidadBanner />
+                  <SeasonalBanner />
                   <div className="grid gap-3 grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
                     {featuredFolders.map((folder) => (
                       <CardCatalog key={folder.folderName} folder={folder} />
